@@ -1,0 +1,17 @@
+{
+  "$schema": "https://eips.ethereum.org/assets/eip-7730/erc7730-v2.0.0.schema.json",
+  "context": { "$id": "Example ERC-20", "contract": { "deployments": [{ "chainId": 1, "address": "0x0000000000000000000000000000000000000001" }] } },
+  "metadata": { "owner": "Example", "contractName": "Example Token" },
+  "display": {
+    "formats": {
+      "transfer(address to,uint256 value)": {
+        "intent": "Send",
+        "interpolatedIntent": "Send {value} to {to}",
+        "fields": [
+          { "path": "value", "label": "Amount", "format": "tokenAmount", "params": { "ticker": "TKN", "decimals": "18" } },
+          { "path": "to", "label": "To", "format": "addressName" }
+        ]
+      }
+    }
+  }
+}

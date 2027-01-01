@@ -1,0 +1,13 @@
+[package]
+name = "clearsign-dsl"
+version = "0.0.1"
+edition = "2021"
+description = "Clear-signing DSL: decode a descriptor (IR) and interpret it against a preimage sequence"
+license = "MIT"
+
+[lib]
+name = "clearsign_dsl"
+crate-type = ["rlib"]
+
+[dependencies]
+preimage = { git = "https://github.com/mythdao-gh/preimage", rev = "4cacc2691445deed4fd19b05551f068b040ffdc5" }
