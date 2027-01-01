@@ -1,0 +1,14 @@
+[package]
+name = "clearsign-dsl-wasm"
+version = "0.0.1"
+edition = "2021"
+description = "wasm bindings for the clear-signing DSL interpreter"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+clearsign-dsl = { path = "../dsl" }
+preimage = { git = "https://github.com/mythdao-gh/preimage", rev = "4cacc2691445deed4fd19b05551f068b040ffdc5" }
+wasm-bindgen = "0.2"
