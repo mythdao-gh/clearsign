@@ -84,7 +84,7 @@ function putNested(w, n) {
   else throw new Error(`bad nested ${n.kind}`);
 }
 
-function encodeDescriptor(d) {
+export function encodeDescriptor(d) {
   const w = new W();
   w.u8(1); // version
   putPath(w, d.root);

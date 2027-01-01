@@ -327,3 +327,66 @@ fn golden_erc7730_compiled_descriptor() {
     assert_eq!(disp.fields[1].label, "To");
     assert!(disp.fields[1].value.ends_with(&"44".repeat(20)), "got {}", disp.fields[1].value);
 }
+
+// ---- C-5: EIP-712 typed data → preimage tree (compiler/eip712-to-preimage.mjs) ----
+
+#[test]
+fn golden_eip712_struct() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../compiler/fixtures/");
+    let root = std::fs::read(format!("{dir}eip712_root.seq")).unwrap();
+    let domain = std::fs::read(format!("{dir}eip712_domain.seq")).unwrap();
+    let dsl = std::fs::read(format!("{dir}eip712.dsl")).unwrap();
+
+    let disp = interpret_with_container(&root, &dsl, &NoEnv, None, Some(&domain)).unwrap();
+    assert_eq!(disp.intent, "Send");
+    assert_eq!(disp.fields.len(), 2);
+    assert_eq!(disp.fields[0].label, "To");
+    assert!(disp.fields[0].value.ends_with(&"44".repeat(20)), "got {}", disp.fields[0].value);
+    assert_eq!(disp.fields[1].label, "Value");
+    assert_eq!(disp.fields[1].value, "12345");
+
+    // a tampered message (one byte changed) does not match the asserted digest
+    let mut tampered = root.clone();
+    let last = tampered.len() - 1;
+    tampered[last] ^= 0x01;
+    let want = preimage::keccak256(&root);
+    let err = interpret_with_container(&tampered, &dsl, &NoEnv, Some(want), Some(&domain)).unwrap_err();
+    assert!(matches!(err, Error::DigestMismatch { .. }), "got {:?}", err);
+}
+
+#[test]
+fn golden_eip712_domain_fields_show() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../compiler/fixtures/");
+    let root = std::fs::read(format!("{dir}eip712_root.seq")).unwrap();
+    let domain = std::fs::read(format!("{dir}eip712_domain.seq")).unwrap();
+
+    // a descriptor that reads the `@` container (the domain): field 0 = name (string),
+    // field 2 = chainId (uint)
+    let d = Descriptor {
+        root: Path { root: 0, segs: vec![] },
+        schemas: vec![vec!["to".into(), "value".into()], vec!["name".into(), "version".into(), "chainId".into(), "verifyingContract".into()]],
+        predicates: vec![],
+        format: Format {
+            intent: "712".into(),
+            intent_interpolated: String::new(),
+            fields: vec![
+                field(
+                    Path { root: 2, segs: vec![Segment::Index(0)] },
+                    TYPE_STRING,
+                    "Domain name",
+                ),
+                field(
+                    Path { root: 2, segs: vec![Segment::Index(2)] },
+                    TYPE_UINT,
+                    "Chain",
+                ),
+            ],
+        },
+    };
+    let dsl = encode_descriptor(&d);
+    let disp = interpret_with_container(&root, &dsl, &NoEnv, None, Some(&domain)).unwrap();
+    assert_eq!(disp.fields.len(), 2);
+    assert_eq!(disp.fields[0].label, "Domain name");
+    assert!(disp.fields[0].value.contains("TKN"), "got {}", disp.fields[0].value);
+    assert_eq!(disp.fields[1].value, "1");
+}

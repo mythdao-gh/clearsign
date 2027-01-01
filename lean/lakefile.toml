@@ -1,0 +1,9 @@
+name = "clearsign-spec"
+version = "0.1.0"
+defaultTargets = ["DslSpec", "DslProofs"]
+
+[[lean_lib]]
+name = "DslSpec"
+
+[[lean_lib]]
+name = "DslProofs"
